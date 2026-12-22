@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"slices"
@@ -50,7 +51,8 @@ import (
 // measures one ingestion at several recall sizes instead.
 //
 // QA_PROTOCOL=zep writes and grades answers with the prompts of Zep's LoCoMo
-// harness, and QA_RECORD=/path/to/answers.jsonl keeps every answer.
+// harness, and QA_RECORD=/path/to/answers.jsonl keeps every answer. QA_RUNS
+// answers and grades every variant several times and reports the mean.
 //
 // BEAM=/path/to/beam-1M.jsonl runs BEAM, converted as [eval.BEAM] describes.
 // Its conversations are long enough that QA_HAYSTACKS, how many are ingested
@@ -184,6 +186,24 @@ func TestQA(t *testing.T) {
 		}
 	}
 
+	// QA_RUNS answers and grades every variant that many times from the one
+	// ingestion, and reports the mean and the spread. Recall is the same each
+	// time, so what varies is the answering model and the judge: it is the
+	// figure to set beside a published mean of several runs. What extraction
+	// adds to the spread takes separate ingestions, which is separate runs.
+	runs := intFromEnv("QA_RUNS", 1)
+	if runs > 1 {
+		repeated := make([]eval.Variant, 0, runs*len(variants))
+		for _, v := range variants {
+			for run := 1; run <= runs; run++ {
+				again := v
+				again.Name = fmt.Sprintf("%s, run %d", v.Name, run)
+				repeated = append(repeated, again)
+			}
+		}
+		variants = repeated
+	}
+
 	// QA_RECORD writes every answer, with its context and verdict, as JSON
 	// lines to a file.
 	var record io.Writer
@@ -252,6 +272,18 @@ func TestQA(t *testing.T) {
 	for _, summary := range summaries {
 		t.Logf("\n%s", summary)
 	}
+	if runs > 1 {
+		for first := 0; first+runs <= len(summaries); first += runs {
+			accuracies := make([]float64, runs)
+			for i, summary := range summaries[first : first+runs] {
+				accuracies[i] = summary.Accuracy
+			}
+			name, _, _ := strings.Cut(summaries[first].Variant, ", run ")
+			mean, deviation := meanAndDeviation(accuracies)
+			t.Logf("%s: accuracy %.3f on average over %d runs, standard deviation %.3f, from %.3f to %.3f",
+				name, mean, runs, deviation, slices.Min(accuracies), slices.Max(accuracies))
+		}
+	}
 	if unfinished > 0 {
 		rows, err := pool.Query(t.Context(), `
 			SELECT kind || ' ' || state || ' x' || count(*) || ': ' || left(coalesce(min(last_error), ''), 300)
@@ -301,6 +333,26 @@ func logEntities(t *testing.T, pool *pgxpool.Pool) {
 		}
 		t.Logf("  %s", line)
 	}
+}
+
+// meanAndDeviation returns the mean of values and their sample standard
+// deviation, which is zero for fewer than two.
+func meanAndDeviation(values []float64) (mean, deviation float64) {
+	if len(values) == 0 {
+		return 0, 0
+	}
+	for _, v := range values {
+		mean += v
+	}
+	mean /= float64(len(values))
+	if len(values) < 2 {
+		return mean, 0
+	}
+	var squares float64
+	for _, v := range values {
+		squares += (v - mean) * (v - mean)
+	}
+	return mean, math.Sqrt(squares / float64(len(values)-1))
 }
 
 func extractorID(e mempher.Extractor) string {
