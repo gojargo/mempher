@@ -22,6 +22,41 @@ and one commit, and is also one encode job, so one embedding call.
 Your embedder adds its latency to `Recall` and nothing to an append, because
 the write path makes no model call. Reproduce with `make bench`.
 
+### At scale
+
+A deployment is many scopes in one database, so recall was also measured on
+larger ones. PostgreSQL 18 in a pod limited to 2 CPUs and 5 GiB, with 2 GB of
+shared buffers; vectors of 384 dimensions; a recall of 10 episodes from one
+scope picked at random, 2,000 times.
+
+| Scopes | Episodes each | Episodes in all | Recall, p50 | p99 | Semantic only, p50 | Lexical only, p50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 200 | 1,000 | 200,000 | 5.3 ms | 10 ms | 3.2 ms | 2.7 ms |
+| 1,000 | 1,000 | 1,000,000 | 8.6 ms | 173 ms | 3.9 ms | 3.0 ms |
+| 20 | 10,000 | 200,000 | 42 ms | 63 ms | 27 ms | 19 ms |
+| 2 | 100,000 | 200,000 | 139 ms | 308 ms | 5.2 ms | 132 ms |
+
+What the runs show:
+
+- The median follows the size of the scope, not of the database. Five times
+  the episodes in five times the scopes moves it from 5.3 ms to 8.6 ms.
+- The tail follows memory. A million episodes with their indexes are 4.7 GB,
+  2 GB of it the vector index, which is more than this pod could cache: the
+  95th percentile there is 144 ms, against 7 ms when everything fits.
+- A scope of 10,000 episodes is the slow case for the semantic channel. The
+  planner reads the vector index and filters it to the scope, at 27 ms; a
+  scope of 1,000 is scanned exactly, and a scope that is half the database
+  suits the index, at 5 ms.
+- The lexical channel ranks every episode of the scope that shares a word
+  with the question, so it grows with the scope: 132 ms at 100,000 episodes.
+- Seeding ran at about 500 episodes per second, appended and embedded, most
+  of it building the vector index.
+
+The vectors come from the test embedder and the text is random words drawn
+with a Zipf distribution. Vectors from a real model cluster differently, and
+the vector index may behave better or worse on them. Reproduce with
+`MEMPHER_SCALE=1000x1000 go test -run '^TestRecallAtScale$' -v -timeout 6h .`
+
 ## Retrieval quality
 
 [LongMemEval](https://github.com/xiaowu0162/LongMemEval): 500 questions, each
