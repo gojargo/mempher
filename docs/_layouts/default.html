@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --bg:#fff; --line:#d1d9e0; --accent:#0b7285; --code:#f6f8fa; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --line:#3d444d; --accent:#66d9e8; --code:#151b23; } }
+* { box-sizing: border-box; }
+body { margin:0; color:var(--fg); background:var(--bg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+header, main, footer { max-width: 52rem; margin: 0 auto; padding: 1rem 1.25rem; }
+header { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:baseline; border-bottom:1px solid var(--line); }
+header .brand { font-weight:700; font-size:1.15rem; color:var(--fg); text-decoration:none; margin-right:auto; }
+a { color: var(--accent); }
+header nav a { margin-left: .9rem; text-decoration:none; white-space:nowrap; }
+h1 { font-size: 2rem; line-height:1.25; }
+h2 { margin-top: 2.2rem; padding-bottom:.25rem; border-bottom:1px solid var(--line); }
+table { border-collapse: collapse; display:block; overflow-x:auto; margin: 1rem 0; }
+th, td { border:1px solid var(--line); padding:.4rem .7rem; text-align:left; vertical-align:top; }
+code { background:var(--code); padding:.1em .3em; border-radius:4px; font-size:.9em; }
+pre { background:var(--code); padding:.9rem; border-radius:6px; overflow-x:auto; }
+pre code { background:none; padding:0; }
+footer { color:var(--muted); border-top:1px solid var(--line); margin-top:3rem; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ '/' | relative_url }}">mempher</a>
+  <nav>
+    <a href="{{ '/concepts.html' | relative_url }}">Concepts</a>
+    <a href="{{ '/benchmarks.html' | relative_url }}">Benchmarks</a>
+    <a href="{{ '/comparison.html' | relative_url }}">Comparison</a>
+    <a href="https://pkg.go.dev/github.com/gojargo/mempher">API</a>
+    <a href="https://github.com/gojargo/mempher">GitHub</a>
+  </nav>
+</header>
+<main>
+{{ content | replace: '.md"', '.html"' | replace: '.md#', '.html#' }}
+</main>
+<footer>
+  mempher is open source under Apache-2.0.
+  <a href="https://github.com/gojargo/mempher">Source on GitHub</a> ·
+  <a href="{{ '/mem0-alternative.html' | relative_url }}">mempher and mem0</a> ·
+  <a href="{{ '/zep-alternative.html' | relative_url }}">mempher and Zep</a> ·
+  <a href="{{ '/postgres-agent-memory.html' | relative_url }}">Agent memory on PostgreSQL</a>
+</footer>
+<script type="module">
+const blocks = document.querySelectorAll('pre > code.language-mermaid');
+if (blocks.length) {
+  const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+  blocks.forEach(c => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; c.parentElement.replaceWith(d); });
+  mermaid.initialize({ startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' });
+  await mermaid.run();
+}
+</script>
+</body>
+</html>

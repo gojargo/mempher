@@ -61,7 +61,7 @@ error.
 ## Installing the schema
 
 The schema is
-[`0001_init.sql`](../postgres/migrations/0001_init.sql) and the migrations
+[`0001_init.sql`](https://github.com/gojargo/mempher/blob/main/postgres/migrations/0001_init.sql) and the migrations
 that follow it in the same directory, rendered and applied in order by
 `postgres.Migrate` from the Go package. It takes the vector width and the
 text search configuration as options. Everything lives in the `mempher`

@@ -4,7 +4,10 @@
 
 # mempher
 
-**Long-term memory for AI agents, built on PostgreSQL.**
+**Long-term memory for AI agents, in one PostgreSQL database.**
+
+Hybrid search, facts that keep their history, and entities, with pgvector.
+No vector service, no graph database. Matches Zep's published LoCoMo scores.
 
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 [![CI](https://github.com/gojargo/mempher/actions/workflows/ci.yml/badge.svg)](https://github.com/gojargo/mempher/actions/workflows/ci.yml)
@@ -185,6 +188,9 @@ setups, and what differs between them, are in
 | [Operations](docs/operations.md) | workers, backfill, the queue, rebuilding, testing |
 | [Benchmarks](docs/benchmarks.md) | latency and retrieval quality |
 | [Comparison](docs/comparison.md) | mem0, Zep and plain pgvector, and their LoCoMo scores |
+| [mempher and mem0](docs/mem0-alternative.md) | when to pick which |
+| [mempher and Zep](docs/zep-alternative.md) | when to pick which |
+| [Agent memory on PostgreSQL](docs/postgres-agent-memory.md) | what pgvector alone leaves you to build |
 
 ## License
 

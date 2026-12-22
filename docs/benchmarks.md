@@ -270,5 +270,5 @@ other models and other judge prompts.
 
 Reproduce with `make qa LOCOMO=/path/to/locomo10.json` and the `QA_*`
 variables described in
-[`eval/qa_run_test.go`](../eval/qa_run_test.go). The run takes about an hour
+[`eval/qa_run_test.go`](https://github.com/gojargo/mempher/blob/main/eval/qa_run_test.go). The run takes about an hour
 at 5 requests per second.
