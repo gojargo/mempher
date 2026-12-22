@@ -1,0 +1,94 @@
+title: mempher
+tagline: Long-term memory for AI agents, in one PostgreSQL database
+description: >-
+  mempher is an open-source Go library that gives AI agents long-term memory
+  in one PostgreSQL database with pgvector: hybrid search, facts with validity
+  windows, entities, and no vector service or graph database.
+lang: en
+logo: https://raw.githubusercontent.com/gojargo/mempher/main/assets/logo_sm.png
+repository: gojargo/mempher
+markdown: kramdown
+url: https://gojargo.github.io
+baseurl: /mempher
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+  - jekyll-seo-tag
+  - jekyll-sitemap
+optional_front_matter:
+  remove_originals: true
+titles_from_headings:
+  strip_title: false
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+  - scope: { path: "index.md" }
+    values:
+      title: Long-term memory for AI agents on PostgreSQL
+      description: >-
+        Open-source agent memory in Go that runs in one PostgreSQL database
+        with pgvector. Matches Zep's published LoCoMo scores without a graph
+        database or a vector service.
+  - scope: { path: "mem0-alternative.md" }
+    values:
+      title: A mem0 alternative on PostgreSQL
+      description: >-
+        How mempher differs from mem0: an append-only log in PostgreSQL, facts
+        that keep their history, a write path with no model call, and LoCoMo
+        scores side by side.
+  - scope: { path: "zep-alternative.md" }
+    values:
+      title: A Zep and Graphiti alternative without a graph database
+      description: >-
+        How mempher differs from Zep and Graphiti: temporal facts in
+        PostgreSQL instead of a graph database, and LoCoMo accuracy graded
+        with Zep's own prompts.
+  - scope: { path: "postgres-agent-memory.md" }
+    values:
+      title: Agent memory with PostgreSQL and pgvector
+      description: >-
+        What it takes to build agent memory on pgvector by hand, and what
+        mempher adds: hybrid search, temporal facts, entities, a job queue
+        and erasure.
+  - scope: { path: "comparison.md" }
+    values:
+      title: mempher compared with mem0, Zep and plain pgvector
+      description: >-
+        Feature table and LoCoMo benchmark scores for mempher, mem0, Zep
+        (Graphiti) and pgvector by hand, with the setups and what differs.
+  - scope: { path: "benchmarks.md" }
+    values:
+      title: Benchmarks - latency, LongMemEval retrieval, LoCoMo accuracy
+      description: >-
+        mempher's measured latency, LongMemEval retrieval quality and LoCoMo
+        end-to-end accuracy, with the models used and how to reproduce each.
+  - scope: { path: "concepts.md" }
+    values:
+      title: Concepts - an append-only log and its projections
+      description: >-
+        How mempher models agent memory: immutable episodes, rebuildable
+        vectors and facts, validity windows, and forgetting.
+  - scope: { path: "entities.md" }
+    values:
+      title: Entities - aliases, merging and the graph
+      description: >-
+        How mempher resolves the names of one thing, merges entities and
+        walks the links between them in PostgreSQL.
+  - scope: { path: "schema.md" }
+    values:
+      title: The SQL schema and functions
+      description: >-
+        The PostgreSQL functions behind mempher, their conventions, error
+        codes and how the schema is installed.
+  - scope: { path: "models.md" }
+    values:
+      title: Plugging in an embedder and an extractor
+      description: >-
+        The two interfaces mempher needs from a model provider, with
+        implementations for OpenAI-compatible and Anthropic APIs.
+  - scope: { path: "operations.md" }
+    values:
+      title: Operating mempher - workers, backfill and the queue
+      description: >-
+        Running mempher's background worker, backfilling, reading the job
+        queue, rebuilding projections and testing.
