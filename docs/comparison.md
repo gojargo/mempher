@@ -24,13 +24,16 @@ same answer prompt and grader prompt, word for word, the same models
 questions. Context is counted the same way, with tiktoken over the whole
 context string.
 
-| Context per question | Zep, mean of 10 runs | mempher, 1 run |
-| --- | --- | --- |
-| 347 tokens | 0.696 | |
-| about 500 tokens | 0.737 (504 tokens) | 0.764 (497 tokens) |
-| 756 tokens | 0.771 | |
-| about 1,300 tokens | 0.801 (1,377 tokens) | 0.793 (1,278 tokens) |
-| about 1,800 to 2,000 tokens | 0.803 (1,996 tokens) | 0.806 (1,796 tokens) |
+| Context per question | Zep, mean of 10 runs | mempher, mean of 5 runs | mempher, with a note on dates |
+| --- | --- | --- | --- |
+| 347 tokens | 0.696 | | |
+| about 500 tokens | 0.737 (504 tokens) | 0.754 | 0.759 |
+| 756 tokens | 0.771 | | |
+| about 1,300 tokens | 0.801 (1,377 tokens) | 0.787 | 0.796 |
+| about 1,800 to 2,000 tokens | 0.803 (1,996 tokens) | 0.809 | 0.818 |
+
+mempher's contexts measured 497, 1,278 and 1,796 tokens on an earlier
+ingestion of the same sizes; the note adds about 60.
 
 mempher recalled 5 messages and 8 facts, 10 and 32, and 20 and 32. Zep's runs
 recall 5 to 30 facts and 2 to 30 entities from Zep Cloud, with a cross-encoder
@@ -43,8 +46,13 @@ What differs:
   and messages. Zep's prompt says a timestamp is when an event happened;
   mempher's messages are dated when they were sent, which the context states.
 - mempher's answers are returned as JSON with one field, Zep's as text.
+- Zep's prompt reads every timestamp as the time of an event. The last
+  column adds two sentences to mempher's context saying that a message's date
+  is when it was sent. [Benchmarks](benchmarks.md) has both, by question type.
 - Zep's figures are the mean of ten runs, whose spread is about half a point.
-  mempher's are one run.
+  mempher's are the mean of five runs over one ingestion, whose standard
+  deviation is 0.1 to 0.4 point. An earlier ingestion, answered once, gave
+  0.764, 0.793 and 0.806.
 - Zep's runs date from December 2025. Its site reports higher figures from
   other models and settings, which were not reproduced.
 

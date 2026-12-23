@@ -52,7 +52,8 @@ import (
 //
 // QA_PROTOCOL=zep writes and grades answers with the prompts of Zep's LoCoMo
 // harness, and QA_RECORD=/path/to/answers.jsonl keeps every answer. QA_RUNS
-// answers and grades every variant several times and reports the mean.
+// answers and grades every variant several times and reports the mean, and
+// QA_DATE_NOTE answers each one with and without [eval.ExcerptDateNote].
 //
 // BEAM=/path/to/beam-1M.jsonl runs BEAM, converted as [eval.BEAM] describes.
 // Its conversations are long enough that QA_HAYSTACKS, how many are ingested
@@ -184,6 +185,20 @@ func TestQA(t *testing.T) {
 		if len(variants) == 0 {
 			t.Fatalf("QA_VARIANTS=%q names no variant", names)
 		}
+	}
+
+	// QA_DATE_NOTE answers every variant a second time with
+	// [eval.ExcerptDateNote] ahead of the context, to measure what the note
+	// is worth on the one ingestion.
+	if os.Getenv("QA_DATE_NOTE") != "" {
+		noted := make([]eval.Variant, 0, 2*len(variants))
+		for _, v := range variants {
+			with := v
+			with.Name += ", dates explained"
+			with.ContextNote = eval.ExcerptDateNote
+			noted = append(noted, v, with)
+		}
+		variants = noted
 	}
 
 	// QA_RUNS answers and grades every variant that many times from the one
