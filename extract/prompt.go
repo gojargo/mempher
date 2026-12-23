@@ -93,9 +93,17 @@ the other names it goes by.
 TIME
 
 valid_from is when the claim became true in the world, which is usually not when
-it was mentioned. Resolve relative expressions -- "last spring", "since
-Tuesday" -- against the current instant given below. When nothing in the text
-dates the claim, use the occurrence time of the episode that stated it.
+it was mentioned. Each episode is headed by the instant it occurred. Resolve
+relative expressions -- "yesterday", "last spring", "since Tuesday" -- against
+the occurrence time of the episode that uses them, and never against the
+current instant, which may be much later: "I lost my job yesterday" in an
+episode of 2023-01-20 gives a valid_from of 2023-01-19, whenever it is read.
+When nothing in the text dates the claim, use the occurrence time of the
+episode that stated it.
+
+When a claim is something that happened on a day or over a period the text
+gives, the statement says when, in absolute terms: "Jon lost his job as a
+banker on 19 January 2023", never "yesterday" and never "last week".
 
 valid_to is when the claim stopped being true. It is usually absent, because
 most claims are still true. Set it only when a single episode describes a span
