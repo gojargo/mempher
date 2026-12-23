@@ -624,6 +624,54 @@ func axes(components ...float64) string {
 	return "[" + strings.Join(parts, ",") + "]"
 }
 
+// TestSQLRecallRanksALargeScopeInTwoStages covers the lexical channel on a
+// scope where more episodes match than cover density is asked to rank.
+func TestSQLRecallRanksALargeScopeInTwoStages(t *testing.T) {
+	t.Parallel()
+	_, pool := migrated(t)
+	ctx := t.Context()
+
+	// The oldest episode is the best match, so that only its rank can put it
+	// first: ties break towards the newest.
+	if err := exec(t, pool, `SELECT mempher.append('big',
+		'[{"content":"banana apple banana apple","role":"user","source":"s"}]', '2026-01-01')`); err != nil {
+		t.Fatalf("append: %v", err)
+	}
+	for batch := range 24 {
+		if err := exec(t, pool, `
+			SELECT mempher.append('big', (
+				SELECT jsonb_agg(jsonb_build_object(
+					'content', 'apple and pear number ' || g, 'role', 'user', 'source', 's'))
+				FROM generate_series($1::int, $1::int + 63) AS g), '2026-01-01')`, batch*64); err != nil {
+			t.Fatalf("append batch %d: %v", batch, err)
+		}
+	}
+
+	var raw []byte
+	if err := pool.QueryRow(ctx,
+		`SELECT mempher.recall('big', 'apple banana', p_limit := 3, p_as_of := '2026-02-01')`).Scan(&raw); err != nil {
+		t.Fatalf("recall: %v", err)
+	}
+	var d struct {
+		Episodes []struct {
+			Content string `json:"content"`
+		} `json:"episodes"`
+		Channels []struct {
+			Channel    string `json:"channel"`
+			Candidates int    `json:"candidates"`
+		} `json:"channels"`
+	}
+	if err := json.Unmarshal(raw, &d); err != nil {
+		t.Fatalf("decode %s: %v", raw, err)
+	}
+	if len(d.Episodes) != 3 || d.Episodes[0].Content != "banana apple banana apple" {
+		t.Errorf("episodes = %+v, want the one that holds both words first of 3", d.Episodes)
+	}
+	if len(d.Channels) != 1 || d.Channels[0].Channel != "lexical" || d.Channels[0].Candidates != 50 {
+		t.Errorf("channels = %+v, want lexical with 50 candidates of the 1,537 that match", d.Channels)
+	}
+}
+
 func TestSQLRecall(t *testing.T) {
 	t.Parallel()
 	_, pool := migrated(t)

@@ -46,11 +46,26 @@ What the runs show:
 - A scope of 10,000 episodes is the slow case for the semantic channel. The
   planner reads the vector index and filters it to the scope, at 27 ms; a
   scope of 1,000 is scanned exactly, and a scope that is half the database
-  suits the index, at 5 ms.
-- The lexical channel ranks every episode of the scope that shares a word
-  with the question, so it grows with the scope: 132 ms at 100,000 episodes.
+  suits the index, at 5 ms. Scanning the 10,000 exactly instead was measured
+  at 26 ms against 22 ms for the index, so the plan was left alone.
+- The lexical channel ranked every episode of the scope that shares a word
+  with the question, so it grew with the scope: 132 ms at 100,000 episodes.
+  Matching took a tenth of that, and ranking by cover density the rest.
 - Seeding ran at about 500 episodes per second, appended and embedded, most
   of it building the vector index.
+
+The table is of the first schema. Its second migration ranks the lexical
+channel in two stages: word frequency keeps the 1,000 best matches, and cover
+density orders those. A scope where no more than 1,000 episodes match is
+ranked as before. Measured again on the same pod:
+
+| Scopes | Episodes each | Recall, p50 | p99 | Lexical only, p50 |
+| --- | --- | --- | --- | --- |
+| 2 | 100,000 | 148 ms, then 55 ms | 317 ms, then 101 ms | 138 ms, then 51 ms |
+| 20 | 10,000 | 34 ms, then 38 ms | 61 ms, then 80 ms | 14 ms, then 12 ms |
+
+The smaller scope moved by what the node's other work moves it: its semantic
+channel, which did not change, went from 19 ms to 32 ms in the same two runs.
 
 The vectors come from the test embedder and the text is random words drawn
 with a Zipf distribution. Vectors from a real model cluster differently, and
