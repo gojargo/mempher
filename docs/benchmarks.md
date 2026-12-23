@@ -151,6 +151,34 @@ QA_EXTRACT_MODEL=gpt-4o-mini QA_EMBED_MODEL=text-embedding-3-small
 QA_EMBED_DIMS=1536 QA_MAX_ASSERTIONS=64 QA_SIZES=5:8,10:32,20:32` and
 `QA_URL`, `QA_API_KEY`.
 
+#### Five runs, and the dates of excerpts
+
+A second ingestion, a month later, was answered and graded five times at each
+size (`QA_RUNS=5`), and five more times with two sentences added ahead of the
+context (`QA_DATE_NOTE=1`). Zep's prompt tells the model that a timestamp is
+when an event happened. That holds for the facts of Zep's graph and not for a
+message, so the note says that an excerpt's date is when it was sent, and that
+"yesterday" counts back from it.
+
+| Recall returns | Date note | accuracy, mean of 5 | standard deviation | single-hop | temporal | multi-hop | open-domain |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 episodes, 8 facts | no | 0.754 | 0.002 | 0.839 | 0.692 | 0.629 | 0.575 |
+| 5 episodes, 8 facts | yes | 0.759 | 0.002 | 0.839 | 0.708 | 0.644 | 0.573 |
+| 10 episodes, 32 facts | no | 0.787 | 0.004 | 0.873 | 0.669 | 0.711 | 0.652 |
+| 10 episodes, 32 facts | yes | 0.796 | 0.003 | 0.874 | 0.705 | 0.711 | 0.660 |
+| 20 episodes, 32 facts | no | 0.809 | 0.003 | 0.899 | 0.682 | 0.740 | 0.650 |
+| 20 episodes, 32 facts | yes | 0.818 | 0.001 | 0.904 | 0.705 | 0.742 | 0.671 |
+
+- Answering and grading again moves the accuracy by 0.1 to 0.4 point. A new
+  ingestion moves it more: the single run above and the means here differ by
+  up to a point at the same size, from what the extractor kept (978 facts this
+  time).
+- The note is worth 0.5 to 0.9 point, nearly all of it on temporal questions,
+  which no longer fall as the context grows. It adds about 60 tokens to the
+  context sizes above.
+- Temporal and open-domain questions remain the weakest: 0.705 and 0.671 at
+  the largest size.
+
 ### Mistral models
 
 | Recall returns | accuracy | single-hop | temporal | multi-hop | open-domain | context |

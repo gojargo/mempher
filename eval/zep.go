@@ -98,6 +98,15 @@ const zepContextHeader = "FACTS are claims drawn from the conversation, each wit
 	"which it holds. EXCERPTS are messages as they were written, each with the date and time it " +
 	"was sent.\n\n"
 
+// ExcerptDateNote is a [Variant.ContextNote] that says how to date what an
+// excerpt tells. Zep's prompt reads every timestamp as the time of the event,
+// which holds for the facts of its graph and not for a message: "I went
+// yesterday" in a message sent on the 15th happened on the 14th.
+const ExcerptDateNote = "The date of an EXCERPT is when the message was sent, not when the events " +
+	"it tells happened. Count \"yesterday\", \"last week\" or \"two months ago\" in an excerpt " +
+	"back from the date of that excerpt: \"yesterday\" in an excerpt of Wed 15 Mar 2023 is " +
+	"14 March 2023.\n\n"
+
 var (
 	zepAnswerSchema = json.RawMessage(`{"type":"object","additionalProperties":false,` +
 		`"required":["answer"],"properties":{"answer":{"type":"string"}}}`)
@@ -114,7 +123,7 @@ func zepAnswer(
 	ctx context.Context,
 	cfg QAConfig,
 	q Question,
-	_ Variant,
+	variant Variant,
 	_ mempher.Recollection,
 	out QAResult,
 ) QAResult {
@@ -123,7 +132,7 @@ func zepAnswer(
 	}
 	err := complete(ctx, cfg.Answerer, cfg.Attempts, extract.Prompt{
 		System: zepResponseSystem,
-		User:   fmt.Sprintf(zepResponsePrompt, zepContextHeader+out.Context, q.Query),
+		User:   fmt.Sprintf(zepResponsePrompt, zepContextHeader+variant.ContextNote+out.Context, q.Query),
 		Schema: zepAnswerSchema,
 	}, &answer, func() bool { return answer.Answer != nil })
 	if err != nil {

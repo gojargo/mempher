@@ -132,6 +132,10 @@ type Variant struct {
 	// be measured at several context sizes. Used by [RunQA] only.
 	Limit     int
 	FactLimit int
+	// ContextNote, when set, follows the lines that introduce the recalled
+	// context under [ProtocolZep], so that one ingestion can be answered with
+	// and without it. Used by [RunQA] only.
+	ContextNote string
 }
 
 // DefaultLimit is the k used when [Config.Limit] is zero. It matches
