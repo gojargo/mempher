@@ -194,6 +194,27 @@ message, so the note says that an excerpt's date is when it was sent, and that
 - Temporal and open-domain questions remain the weakest: 0.705 and 0.671 at
   the largest size.
 
+Those facts were dated by revision 3 of the extraction prompt, which had "I
+lost my job yesterday", said on 20 January, become a fact since 20 January.
+Revision 4 counts a relative date from the episode that says it and writes the
+date into the statement: "Jon lost his job as a banker on 19 January 2023",
+since 19 January. One ingestion with it, answered twice at each size:
+
+| Recall returns | Date note | accuracy, mean of 2 | temporal |
+| --- | --- | --- | --- |
+| 5 episodes, 8 facts | no | 0.754 | 0.698 |
+| 5 episodes, 8 facts | yes | 0.765 | 0.729 |
+| 10 episodes, 32 facts | no | 0.788 | 0.676 |
+| 10 episodes, 32 facts | yes | 0.800 | 0.720 |
+| 20 episodes, 32 facts | no | 0.811 | 0.678 |
+| 20 episodes, 32 facts | yes | 0.828 | 0.709 |
+
+The extractor kept 1,016 facts. The gain over revision 3 is at most a point
+and shows only with the note, which is within what one ingestion differs
+from another, so the benchmark does not establish it. The dates themselves
+are what changed: of the facts recalled at the largest size, 68 state a day
+or a month, against 12 before.
+
 ### Mistral models
 
 | Recall returns | accuracy | single-hop | temporal | multi-hop | open-domain | context |

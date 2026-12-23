@@ -55,7 +55,7 @@ ex, err := extract.New(completer, extract.Options{
 	Instructions: "A support agent: care about entitlements and past incidents.",
 })
 
-fmt.Println(ex.Model()) // mempher-extract/v3+claude-opus-5+a3f9c1e2
+fmt.Println(ex.Model()) // mempher-extract/v4+claude-opus-5+a3f9c1e2
 ```
 
 Any other provider is one method, `Complete(ctx, extract.Prompt) ([]byte, error)`,
