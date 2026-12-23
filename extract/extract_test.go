@@ -142,7 +142,7 @@ func TestNewRejectsUnusableConfig(t *testing.T) {
 func TestModelIdentifiesWhatProducedTheFacts(t *testing.T) {
 	base := newExtractor(t, newFake(), Options{})
 
-	if got := string(base.Model()); !strings.HasPrefix(got, "mempher-extract/v3+test-model+") {
+	if got := string(base.Model()); !strings.HasPrefix(got, "mempher-extract/v4+test-model+") {
 		t.Fatalf("Model = %q, want the prompt revision and the provider model in it", got)
 	}
 	if len(base.Model()) > mempher.MaxExtractorLen {
@@ -537,8 +537,8 @@ func TestPromptRevisionIsPinnedToTheTextItShips(t *testing.T) {
 	// revision then stay the old revision's until ops.Backfill re-derives them,
 	// which is the intended cost and the whole reason the revision is in the id.
 	const (
-		pinnedRevision = 3
-		pinnedDigest   = "f1594b458826855e"
+		pinnedRevision = 4
+		pinnedDigest   = "548ac9a1b1565580"
 	)
 
 	schema, err := extractionSchema(Options{MaxAssertions: DefaultMaxAssertions})

@@ -191,10 +191,11 @@ type ExtractRequest struct {
 	// "Anna" bears on a known fact about "the user's sister". It may be
 	// empty.
 	Entities []Entity
-	// Now is the current instant, from the [Clock]. It is what resolves the
-	// relative dates that natural language is made of: "since last Tuesday"
-	// has no meaning without it, and reading a wall clock inside the
-	// extractor would make replay non-deterministic.
+	// Now is the current instant, from the [Clock]: reading a wall clock
+	// inside the extractor would make replay non-deterministic. A relative
+	// date in an episode, "since last Tuesday", is counted from when that
+	// episode occurred and not from Now, which is later by however long the
+	// episode waited to be read.
 	Now time.Time
 }
 
