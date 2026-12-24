@@ -29,11 +29,11 @@ go get github.com/gojargo/mempher
 
 On LoCoMo, graded with the prompts and models of Zep's published harness:
 
-| Context per question | Zep, mean of 10 runs | mempher, 1 run |
+| Context per question | Zep, mean of 10 runs | mempher, mean of 5 runs |
 | --- | --- | --- |
-| about 500 tokens | 0.737 | 0.764 |
-| about 1,300 tokens | 0.801 | 0.793 |
-| about 1,800 to 2,000 tokens | 0.803 | 0.806 |
+| about 500 tokens | 0.737 | 0.754 |
+| about 1,300 tokens | 0.801 | 0.787 |
+| about 1,800 to 2,000 tokens | 0.803 | 0.809 |
 
 The setups and what differs between them are in the
 [comparison](comparison.md). Latency, LongMemEval retrieval and the other

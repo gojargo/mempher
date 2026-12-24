@@ -166,8 +166,9 @@ implementations for OpenAI-compatible and Anthropic APIs are included. See
 ## Results
 
 On LoCoMo, graded with the prompts and models of Zep's published harness,
-mempher scores 0.764 with about 500 tokens of context per question and 0.806
-with about 1,800, where Zep's published runs score 0.737 and 0.803. The
+mempher scores 0.754 with about 500 tokens of context per question and 0.809
+with about 1,800, as a mean of five runs, where Zep's published runs score
+0.737 and 0.803. The
 setups, and what differs between them, are in
 [docs/comparison.md](docs/comparison.md).
 

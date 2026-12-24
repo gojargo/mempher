@@ -36,15 +36,17 @@ Zep publishes its LoCoMo harness
 mempher was run with the same answer prompt and grader prompt, the same
 models (`gpt-4o-mini` at temperature 0) and the same 1,540 questions.
 
-| Context per question | Zep, mean of 10 runs | mempher, 1 run |
+| Context per question | Zep, mean of 10 runs | mempher, mean of 5 runs |
 | --- | --- | --- |
-| about 500 tokens | 0.737 (504 tokens) | 0.764 (497 tokens) |
-| about 1,300 tokens | 0.801 (1,377 tokens) | 0.793 (1,278 tokens) |
-| about 1,800 to 2,000 tokens | 0.803 (1,996 tokens) | 0.806 (1,796 tokens) |
+| about 500 tokens | 0.737 (504 tokens) | 0.754 (497 tokens) |
+| about 1,300 tokens | 0.801 (1,377 tokens) | 0.787 (1,278 tokens) |
+| about 1,800 to 2,000 tokens | 0.803 (1,996 tokens) | 0.809 (1,796 tokens) |
 
 Zep's runs use Zep Cloud with a cross-encoder reranker. mempher used
 PostgreSQL alone. Zep's figures are a mean of ten runs whose spread is about
-half a point, and mempher's are one run, so the two larger sizes are a tie.
+half a point. mempher's are a mean of five runs over one ingestion, whose
+spread is under half a point, and a new ingestion moves them by up to a
+point, so the two larger sizes are a tie.
 Zep's site reports higher figures from other models and settings, which were
 not reproduced. Everything that differs is listed in the
 [comparison](comparison.md).
